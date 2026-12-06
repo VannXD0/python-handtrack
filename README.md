@@ -26,7 +26,7 @@ pip install -r requirements.txt
 python main.py
 ```
 
-Ensure `hand_landmarker.task` and `selfie_segmenter.tflite` stay in the same directory as `main.py` (included in this repository).
+On first launch, `main.py` automatically downloads `hand_landmarker.task` and `selfie_segmenter.tflite` from Google MediaPipe storage if they are not already present locally.
 
 ## Controls
 - **Spread thumb & index of both hands:** Open hand-tracked portal

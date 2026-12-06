@@ -15,6 +15,7 @@ import os
 import random
 import threading
 import time
+import urllib.request
 from collections import deque
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -27,6 +28,24 @@ import numpy as np
 
 BASE_DIR = Path(__file__).resolve().parent
 CAPTURE_DIR = BASE_DIR / "captures"
+
+HAND_MODEL_URL = "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task"
+SELFIE_MODEL_URL = "https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite"
+
+
+def ensure_model_file(dest: Path, url: str) -> None:
+    """Download MediaPipe model asset once if missing locally."""
+    if dest.exists() and dest.stat().st_size > 0:
+        return
+    tmp = dest.with_suffix(dest.suffix + ".part")
+    try:
+        print(f"Downloading {dest.name} for first-time setup...")
+        urllib.request.urlretrieve(url, tmp)
+        tmp.replace(dest)
+    except Exception as exc:
+        if tmp.exists():
+            tmp.unlink()
+        print(f"Note: could not download {dest.name} ({exc}); falling back if supported.")
 
 
 # ---------------------------------------------------------------------------
@@ -766,6 +785,8 @@ class VisionWorker:
     def _init_models(self) -> None:
         task_path = BASE_DIR / "hand_landmarker.task"
         seg_path = BASE_DIR / "selfie_segmenter.tflite"
+        ensure_model_file(task_path, HAND_MODEL_URL)
+        ensure_model_file(seg_path, SELFIE_MODEL_URL)
 
         if task_path.exists() and hasattr(mp, "tasks"):
             BaseOptions = mp.tasks.BaseOptions
